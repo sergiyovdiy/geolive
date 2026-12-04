@@ -33,7 +33,8 @@
             ".write": "auth != null && root.child('rooms').child($room).child('meta/owner').val() === auth.uid",
             ".validate": "newData.hasChildren(['text','created']) && newData.child('text').isString() && newData.child('text').val().length <= 300"
           }
-        }
+        },
+        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.uid === 'KqVS6nph5XclKoNiJntFq43HxI32' && data.child('meta/owner').val() === auth.uid && !newData.exists()"
       }
     }
   }
