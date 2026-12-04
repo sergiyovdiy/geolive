@@ -22,7 +22,7 @@ function project(){
  $('qrToggle').onclick=()=>{const hide=!$('projectJoin').hidden;$('projectJoin').hidden=hide;$('projectLayout').classList.toggle('no-qr',hide);$('qrToggle').textContent=hide?'Показати QR':'Приховати QR';$('qrToggle').setAttribute('aria-expanded',String(!hide))};
  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{err('Повноекранний режим недоступний у цьому браузері.')}};
  $('projectCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url('student',id));$('projectCopy').textContent='Скопійовано'}catch{prompt('Скопіюйте посилання',url('student',id))}};
- if(firebaseConfig)qr();else $('qrStatus').textContent='Локальне демо: відкрийте посилання в іншій вкладці цього браузера.';
+ qr();if(!firebaseConfig)$('qrStatus').textContent='Демо: QR-код показано для перевірки. Відповіді працюють лише в цьому браузері.';
  }
  $('projectQuestion').textContent=room.question;
  $('projectOpen').textContent=room.open?'● Прийом відкрито':'○ Прийом закрито';
