@@ -22,3 +22,5 @@ main.project{max-width:none;width:100%;height:100%;margin:0;padding:clamp(12px,2
 @keyframes word-appear{from{opacity:.45;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.project .cloud span{animation:none}}
 @media(max-width:700px) and (orientation:portrait){body.project-mode{height:auto;min-height:100dvh;overflow:auto}main.project{height:auto;min-height:100dvh;grid-template-rows:auto auto auto auto}.project-layout{grid-template-columns:1fr}.project .panel{min-height:35vh}.project h1{max-height:none}.project-join .qr{max-width:160px}}
+
+.session-item{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #e2ded5;flex-wrap:wrap}.session-item:last-child{border-bottom:0}.session-item>div:first-child{flex:1;min-width:180px;overflow-wrap:anywhere}.session-title{font-weight:700;color:#1b4965}.session-item .row{gap:8px}.session-item button,.session-item .link{font-size:14px}
