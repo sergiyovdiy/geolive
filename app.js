@@ -2,7 +2,7 @@ import {firebaseConfig} from './config.js';
 const $=id=>document.getElementById(id), app=$('app'), q=new URLSearchParams(location.search), role=q.get('role')||'teacher', id=q.get('room');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const code=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
-const key='geolive-demo-v1', localUser=()=>{let u=sessionStorage.getItem('geo-user');if(!u){u=code();sessionStorage.setItem('geo-user',u)}return u};
+const key='geolive-demo-v1:'+location.pathname.replace(/index\.html$/,''), localUser=()=>{let u=sessionStorage.getItem('geo-user');if(!u){u=code();sessionStorage.setItem('geo-user',u)}return u};
 let api, user, room=null, pending={}, approved={}, busy=false, unsub=[];
 const url=(r,i)=>{let u=new URL(location.href);u.search='';u.searchParams.set('role',r);u.searchParams.set('room',i);return u.href};
 function err(e){let el=$('error');if(el)el.textContent=e.message||e;else alert(e.message||e)}
@@ -22,12 +22,12 @@ function project(){
  $('qrToggle').onclick=()=>{const hide=!$('projectJoin').hidden;$('projectJoin').hidden=hide;$('projectLayout').classList.toggle('no-qr',hide);$('qrToggle').textContent=hide?'Показати QR':'Приховати QR';$('qrToggle').setAttribute('aria-expanded',String(!hide))};
  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{err('Повноекранний режим недоступний у цьому браузері.')}};
  $('projectCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url('student',id));$('projectCopy').textContent='Скопійовано'}catch{prompt('Скопіюйте посилання',url('student',id))}};
- qr();
+ if(firebaseConfig)qr();else $('qrStatus').textContent='Локальне демо: відкрийте посилання в іншій вкладці цього браузера.';
  }
  $('projectQuestion').textContent=room.question;
  $('projectOpen').textContent=room.open?'● Прийом відкрито':'○ Прийом закрито';
  $('projectCount').textContent=room.visible?'Відповідей: '+Object.keys(approved).length:'Результати приховано';
- const panel=$('projectResults'), html=results();if(panel.dataset.rendered!==html){panel.innerHTML=html;panel.dataset.rendered=html}
+ const panel=$('projectResults'), html=results();if(panel.dataset.rendered===html)return;panel.innerHTML=html;panel.dataset.rendered=html;
  if(room.visible&&room.type==='cloud'){const cloud=panel.querySelector('.cloud');if(cloud){const n=cloud.children.length;cloud.style.setProperty('--density',String(Math.max(.4,Math.min(1,Math.sqrt(14/Math.max(n,1))))));for(const el of cloud.children){el.style.setProperty('--word-size',el.style.fontSize);el.style.fontSize='';}}}
 }
 async function start(){try{$('mode').textContent=firebaseConfig?'Онлайн':'Локальне демо';api=firebaseConfig?await cloudApi():localApi();if(!id){if(role==='teacher')home();else{app.innerHTML='<section><h1>Приєднатися</h1><form id="join"><label>Код сесії</label><input id="joinCode" required maxlength="9"><p><button>Приєднатися</button></p></form></section>';$('join').onsubmit=e=>{e.preventDefault();location.href=url(role,$('joinCode').value.trim().toUpperCase())}}return}if(!/^[A-Z2-9]{9}$/.test(id))throw Error('Некоректний код сесії');api.watch(id,v=>{if(!v?.meta){app.innerHTML='<section>Сесію не знайдено.</section>';return}room=v.meta;pending=v.pending||{};approved=v.approved||{};if(role==='teacher'){teacher();if(!room.moderation&&Object.keys(pending).length)approveAll()}else if(role==='project')project();else student()})}catch(e){app.innerHTML='<section><h1>Помилка підключення</h1><div id="error" class="error"></div></section>';err(e)}}start();
