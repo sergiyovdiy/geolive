@@ -1,0 +1,11 @@
+{
+  "rules": {
+    ".read": false, ".write": false,
+    "teachers": { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'password'" } },
+    "rooms": { "$room": {
+      "meta": { ".read": "auth != null", ".write": "auth != null && auth.token.firebase.sign_in_provider === 'password' && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid && newData.child('owner').val() === auth.uid))", ".validate": "newData.hasChildren(['owner','question','type','open','visible','moderation','created']) && newData.child('question').isString() && newData.child('question').val().length <= 240 && (newData.child('type').val() === 'cloud' || newData.child('type').val() === 'board' || newData.child('type').val() === 'poll') && newData.child('open').isBoolean() && newData.child('visible').isBoolean() && newData.child('moderation').isBoolean()" },
+      "pending": { ".read": "auth != null && root.child('rooms').child($room).child('meta/owner').val() === auth.uid", "$uid": { ".write": "auth != null && (root.child('rooms').child($room).child('meta/owner').val() === auth.uid || (auth.uid === $uid && auth.token.firebase.sign_in_provider === 'anonymous' && !data.exists() && newData.exists() && root.child('rooms').child($room).child('meta/open').val() === true && !root.child('rooms').child($room).child('approved').child($uid).exists()))", ".validate": "newData.hasChildren(['text','created']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= (root.child('rooms').child($room).child('meta/type').val() === 'cloud' ? 60 : 300) && newData.child('created').isNumber()", "text": {}, "created": {}, "$other": {".validate": false} } },
+      "approved": { ".read": "auth != null && (root.child('rooms').child($room).child('meta/owner').val() === auth.uid || root.child('rooms').child($room).child('meta/visible').val() === true)", "$uid": { ".write": "auth != null && root.child('rooms').child($room).child('meta/owner').val() === auth.uid", ".validate": "newData.hasChildren(['text','created']) && newData.child('text').isString() && newData.child('text').val().length <= 300" } }
+    } }
+  }
+}
